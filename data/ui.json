@@ -82,6 +82,11 @@
     "facebookCopied": { "vi": "Đã sao chép thông điệp. Hãy dán (Cmd/Ctrl + V) vào bài đăng.", "en": "Message copied. Paste it (Cmd/Ctrl + V) into your post." }
   },
 
+  "sound": {
+    "turnOn":  { "vi": "Bật âm thanh", "en": "Turn sound on" },
+    "turnOff": { "vi": "Tắt âm thanh", "en": "Turn sound off" }
+  },
+
   "modal": {
     "another":  { "vi": "Cho tôi một câu khác", "en": "Give me another one" },
     "rechoose": { "vi": "Để tôi chọn lại",      "en": "Let me choose again" }
