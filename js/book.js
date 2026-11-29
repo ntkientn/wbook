@@ -392,6 +392,8 @@ export function initBook(app) {
   /* ------------------------------------------------------------------
      6. Input
      ------------------------------------------------------------------ */
+  let holdTracked = false; // the analytics event "book hold started" fires once per ritual
+  const trackHold = () => { if (!holdTracked) { holdTracked = true; app.track?.('book_hold_started'); } };
   let pressing = false;
   let swallowUp = false;   // the pointer-up that ends a "tap to stop" must not start anything
   let pointerId = null;
@@ -405,7 +407,7 @@ export function initBook(app) {
     pointerId = e.pointerId;
     downAt = performance.now();
     if (toggled) { toggled = false; flipping = false; swallowUp = true; }
-    else { pressing = true; flipping = true; }
+    else { pressing = true; flipping = true; trackHold(); }
     wake();
   });
 
@@ -434,7 +436,7 @@ export function initBook(app) {
     if (app.state === 'home') { app.needTopic(); return; }
     if (!canRitual()) return;
     if (flipping) { flipping = false; toggled = false; }
-    else { flipping = true; toggled = true; }
+    else { flipping = true; toggled = true; trackHold(); }
     wake();
   });
 
@@ -448,7 +450,9 @@ export function initBook(app) {
   /* ------------------------------------------------------------------
      7. Reacting to the app
      ------------------------------------------------------------------ */
+  app.on('intention', () => { holdTracked = false; });
   app.on('reset', () => {
+    holdTracked = false;
     clearTimeout(finishTimer); finishTimer = 0;
     pressing = false; swallowUp = false; flipping = false; toggled = false;
     begun = false; speed = 0; acc = 0;

@@ -61,6 +61,26 @@ function showFatal(err) {
   document.body.append(p);
 }
 
+/* ---------- Analytics (Umami): anonymous, optional, can never break the page ---------- */
+
+/** Loads Umami only when ui.json → analytics.umamiWebsiteId holds a real ID. No cookies; honours "Do Not Track". */
+function loadAnalytics(cfg) {
+  const id = cfg && cfg.umamiWebsiteId;
+  if (!id || !/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(id)) return;
+  const script = document.createElement('script');
+  script.defer = true;
+  script.src = cfg.scriptUrl || 'https://cloud.umami.is/script.js';
+  script.dataset.websiteId = id;
+  script.dataset.domains = cfg.domains || window.location.hostname; // only the real site is counted, not localhost
+  script.dataset.doNotTrack = 'true';
+  document.head.append(script);
+}
+
+/** Sends one event. NEVER pass anything the visitor typed (their question). Safe when Umami is blocked. */
+function track(name, data) {
+  try { window.umami?.track(name, data); } catch { /* blocked or not loaded: ignore */ }
+}
+
 /* ---------- Stars (twinkle layer over the background photo) ---------- */
 
 function initStars(canvas) {
@@ -113,6 +133,7 @@ async function main() {
     loadContent('data/results.json'),
   ]);
 
+  loadAnalytics(ui.analytics);
   const appEl = $('#app');
   const stageEl = $('#stage');
   const { supported, storageKey } = ui.languages;
@@ -177,6 +198,7 @@ async function main() {
 
   function select(id) {
     if ((state !== 'home' && state !== 'ready') || !isSelectable(id)) return false;
+    if (intention !== id) track('topic_selected', { topic: id });
     intention = id;
     emit('intention', id);
     setState('ready');
@@ -195,6 +217,7 @@ async function main() {
     if (state !== 'ritual' || !result) return;
     content.commit(result);
     setState('result');
+    track('message_received', { topic: intention, message: result.id, has_question: question.trim() !== '' });
   }
 
   function abortRitual() {
@@ -217,6 +240,7 @@ async function main() {
   function setLang(next) {
     if (!supported.includes(next) || next === lang) return;
     lang = next;
+    track('language_changed', { language: lang });
     try { localStorage.setItem(storageKey, lang); } catch { /* ignore */ }
     document.documentElement.lang = lang;
     document.title = `${t('brand.name')} — ${t('brand.tagline')}`;
@@ -270,7 +294,7 @@ async function main() {
     content,
     t, tr, applyI18n,
     on,
-    select, beginRitual, finishRitual, abortRitual, reset, needTopic,
+    select, beginRitual, finishRitual, abortRitual, reset, needTopic, track,
     setLang,
     overlay: { open: openOverlay, close: closeOverlay },
     get lang() { return lang; },

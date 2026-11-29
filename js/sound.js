@@ -155,6 +155,7 @@ export function initSound(app) {
     enabled = !enabled;
     try { localStorage.setItem(KEY, enabled ? '1' : '0'); } catch { /* ignore */ }
     paint();
+    app.track?.('sound_toggled', { enabled });
     if (enabled) chime(0.07); // a soft note confirms that sound works
   });
   app.on('lang', paint);

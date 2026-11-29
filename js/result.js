@@ -313,6 +313,7 @@ export function initResult(app) {
     document.body.append(a);
     a.click();
     a.remove();
+    app.track?.('image_saved');
   });
 
   /* --- sharing: text and the site link (the address lives in ui.json → site.url, one place) --- */
@@ -339,6 +340,7 @@ export function initResult(app) {
     try {
       if (cardFile && navigator.canShare && navigator.canShare({ files: [cardFile] })) await navigator.share({ ...data, files: [cardFile] });
       else await navigator.share(data);
+      app.track?.('share', { channel: 'phone' }); // only when the share really completed
     } catch (err) { if (err.name !== 'AbortError') console.warn('[WonderBook] share failed', err); }
   }
 
@@ -350,14 +352,17 @@ export function initResult(app) {
   const popup = (url) => window.open(url, '_blank', 'noopener,noreferrer,width=620,height=560');
   $('#share-x').addEventListener('click', () => {
     popup(`https://x.com/intent/post?text=${encodeURIComponent(shareText(false))}&url=${encodeURIComponent(siteUrl())}`);
+    app.track?.('share', { channel: 'x' });
     setMenu(false);
   });
   $('#share-mail').addEventListener('click', () => {
     const body = `${shareText(true)}\n\n${siteUrl()}`;
+    app.track?.('share', { channel: 'email' });
     window.location.href = `mailto:?subject=${encodeURIComponent(app.t('share.shareTitle'))}&body=${encodeURIComponent(body)}`;
     setMenu(false);
   });
   $('#share-fb').addEventListener('click', () => {
+    app.track?.('share', { channel: 'facebook' });
     // Facebook only accepts the link, never the words: so the message goes to the clipboard for the user to paste
     popup(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(siteUrl())}`);
     if (navigator.clipboard) {
