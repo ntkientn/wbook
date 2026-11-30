@@ -34,6 +34,13 @@ import { initBook } from './book.js';
 import { initResult } from './result.js';
 import { initSound } from './sound.js';
 
+/* ---------- A refresh always starts at the top, where the opening ritual begins ---------- */
+// Browsers otherwise bring a reloaded page back to the old scroll position, while the content is still fading in.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.scrollTo(0, 0);
+window.addEventListener('load', () => window.scrollTo(0, 0));
+window.addEventListener('pageshow', (e) => { if (e.persisted) window.scrollTo(0, 0); }); // back/forward cache
+
 /* ---------- Small helpers ---------- */
 
 const $ = (sel, root = document) => root.querySelector(sel);
