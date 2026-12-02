@@ -192,8 +192,9 @@ export function initResult(app) {
     const guidance = app.tr(result.guidance);
     const brand = app.t('brand.name').toLocaleUpperCase(app.lang);
     const tagline = app.t('share.cardTagline').toLocaleUpperCase(app.lang);
+    const siteLabel = siteUrl().replace(/^https?:\/\//, '').replace(/\/$/, ''); // printed on the card, so the link travels with the image
 
-    await loadCardFonts([question, message, meaning, guidance, brand, tagline].join(' '));
+    await loadCardFonts([question, message, meaning, guidance, brand, tagline, siteLabel].join(' '));
 
     const ink = css('--card-ink', '#060a1c'), ink2 = css('--card-ink-2', '#0e1840');
     const gold = css('--card-gold', '#c9a45c'), goldSoft = css('--card-gold-soft', '#e6c98a');
@@ -250,7 +251,8 @@ export function initResult(app) {
 
     // footer
     g.textBaseline = 'alphabetic';
-    g.fillStyle = mist; g.font = `400 24px ${SANS}`; drawSpaced(g, tagline, W / 2, H - 128, 7);
+    g.fillStyle = mist; g.font = `400 24px ${SANS}`; drawSpaced(g, tagline, W / 2, H - 150, 7);
+    g.fillStyle = hexToRgba(goldSoft, 0.85); g.font = `400 24px ${SANS}`; g.fillText(siteLabel, W / 2, H - 104);
 
     return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   }
@@ -320,11 +322,27 @@ export function initResult(app) {
   const isTouch = () => matchMedia('(hover: none) and (pointer: coarse)').matches;
   const siteUrl = () => (app.ui.site && app.ui.site.url) || window.location.href.split(/[?#]/)[0];
 
-  /** full: question (if switched on) + message + meaning · short (for X, 280 characters): message only. */
-  function shareText(full) {
+  /**
+   * The message, its meaning, the suggested action and the tagline: in that order of priority. A channel with a
+   * length limit (X: 280) gets as many parts as fit; the others get everything. The link is added by the caller.
+   */
+  const xWeight = (str) => [...str].reduce((n, ch) => { // X counts characters above U+10FF (Vietnamese dotted letters, ✦) twice
+    const c = ch.codePointAt(0);
+    return n + ((c <= 0x10ff || (c >= 0x2000 && c <= 0x200d) || (c >= 0x2010 && c <= 0x201f) || (c >= 0x2032 && c <= 0x2037)) ? 1 : 2);
+  }, 0);
+
+  function buildText({ limit = Infinity, withLink = false } = {}) {
     const r = app.result;
     const q = includeQuestion ? app.question.trim() : '';
-    return `${q && full ? `“${q}”\n\n` : ''}“${app.tr(r.message)}”${full ? `\n${app.tr(r.meaning)}` : ''}\n\n✦ ${app.t('share.cardTagline')}`;
+    const parts = [`“${app.tr(r.message)}”`, app.tr(r.meaning), app.tr(r.guidance), `✦ ${app.t('share.cardTagline')}`];
+    let text = parts[0];
+    for (const part of parts.slice(1)) {
+      const next = `${text}\n\n${part}`;
+      if (xWeight(next) > limit) break;
+      text = next;
+    }
+    const lead = q && limit === Infinity ? `“${q}”\n\n` : ''; // the question only where there is room for it
+    return `${lead}${text}${withLink ? `\n\n${siteUrl()}` : ''}`;
   }
 
   const menu = $('#share-menu');
@@ -332,14 +350,21 @@ export function initResult(app) {
   function setMenu(open) {
     menu.hidden = !open;
     sendBtn.setAttribute('aria-expanded', String(open));
-    if (open) fbHint.textContent = app.t('share.facebookHint');
+    if (open) {
+      fbHint.textContent = app.t('share.facebookHint');
+      $('#share-status').textContent = '';
+      $('#share-copyimg').hidden = !(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write); // not every browser can copy an image
+    }
   }
 
   async function nativeShare() { // phones and tablets: the system sheet offers every installed app
-    const data = { title: app.t('share.shareTitle'), text: shareText(true), url: siteUrl() };
+    const title = app.t('share.shareTitle');
     try {
-      if (cardFile && navigator.canShare && navigator.canShare({ files: [cardFile] })) await navigator.share({ ...data, files: [cardFile] });
-      else await navigator.share(data);
+      if (cardFile && navigator.canShare && navigator.canShare({ files: [cardFile] })) {
+        await navigator.share({ title, text: buildText({ withLink: true }), files: [cardFile] }); // image + words + link
+      } else {
+        await navigator.share({ title, text: buildText(), url: siteUrl() }); // no image support: words + link
+      }
       app.track?.('share', { channel: 'phone' }); // only when the share really completed
     } catch (err) { if (err.name !== 'AbortError') console.warn('[WonderBook] share failed', err); }
   }
@@ -351,12 +376,12 @@ export function initResult(app) {
 
   const popup = (url) => window.open(url, '_blank', 'noopener,noreferrer,width=620,height=560');
   $('#share-x').addEventListener('click', () => {
-    popup(`https://x.com/intent/post?text=${encodeURIComponent(shareText(false))}&url=${encodeURIComponent(siteUrl())}`);
+    popup(`https://x.com/intent/post?text=${encodeURIComponent(buildText({ limit: 250 }))}&url=${encodeURIComponent(siteUrl())}`);
     app.track?.('share', { channel: 'x' });
     setMenu(false);
   });
   $('#share-mail').addEventListener('click', () => {
-    const body = `${shareText(true)}\n\n${siteUrl()}`;
+    const body = buildText({ withLink: true });
     app.track?.('share', { channel: 'email' });
     window.location.href = `mailto:?subject=${encodeURIComponent(app.t('share.shareTitle'))}&body=${encodeURIComponent(body)}`;
     setMenu(false);
@@ -366,8 +391,20 @@ export function initResult(app) {
     // Facebook only accepts the link, never the words: so the message goes to the clipboard for the user to paste
     popup(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(siteUrl())}`);
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(shareText(true)).then(() => { fbHint.textContent = app.t('share.facebookCopied'); }).catch(() => {});
+      navigator.clipboard.writeText(buildText()).then(() => { fbHint.textContent = app.t('share.facebookCopied'); }).catch(() => {});
     }
+  });
+
+  const status = $('#share-status');
+  const flash = (ok) => { status.textContent = ok ? app.t('share.copied') : ''; };
+  $('#share-copytext').addEventListener('click', async () => {
+    app.track?.('share', { channel: 'copy_text' });
+    try { await navigator.clipboard.writeText(buildText({ withLink: true })); flash(true); } catch { flash(false); }
+  });
+  $('#share-copyimg').addEventListener('click', async () => {
+    if (!cardFile) return;
+    app.track?.('share', { channel: 'copy_image' });
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': cardFile })]); flash(true); } catch { flash(false); }
   });
 
   $('#share-close').addEventListener('click', closeShare);
