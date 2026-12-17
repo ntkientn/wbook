@@ -91,7 +91,7 @@
     "turnOn":  { "vi": "Bật âm thanh", "en": "Turn sound on" },
     "turnOff": { "vi": "Tắt âm thanh", "en": "Turn sound off" }
   },
-  
+
   "rating": {
     "question": { "vi": "Vũ trụ có thấu hiểu và gửi đúng điều bạn cần không?", "en": "Did the universe understand you and send what you needed?" },
     "low":      { "vi": "Chưa chạm đến tôi", "en": "Doesn’t speak to me" },
@@ -106,8 +106,8 @@
 
   "jokes": [
     { "id": "j01", "text": {
-      "vi": "Bớt overthinking một chút đi bạn! Vũ trụ cũng cần biết bạn đang muốn hỏi chuyện gì chứ! 😂",
-      "en": "Take it easy on the overthinking! The universe needs to know what you’re asking, too! 😂" } },
+      "vi": "Bớt overthinking một chút đi bạn! Vũ trụ cũng cần biết bạn đang quan tâm chuyện gì chứ! 😂",
+      "en": "Take it easy on the overthinking! The universe needs to know what's in your mind, too! 😂" } },
     { "id": "j02", "text": {
       "vi": "Bạn đang hỏi vũ trụ hay đang họp với 100 suy nghĩ trong đầu vậy? 😵‍💫",
       "en": "Are you asking the universe, or holding a meeting with 100 thoughts in your head? 😵‍💫" } },
@@ -115,16 +115,16 @@
       "vi": "Từ từ thôi! Vũ trụ chưa có chức năng mở 100 tab cùng lúc đâu! 😂",
       "en": "Slow down! The universe hasn’t figured out how to open 100 tabs at once! 😂" } },
     { "id": "j04", "text": {
-      "vi": "Một câu hỏi thôi bạn ơi, đừng gửi nguyên cuốn tiểu thuyết! 📚",
-      "en": "Just one question, please. No need to send an entire novel! 📚" } },
+      "vi": "Một vấn đề thôi bạn ơi, đừng gửi nguyên cuốn tiểu thuyết! 📚",
+      "en": "Just one thought, please. No need to send an entire novel! 📚" } },
     { "id": "j05", "text": {
-      "vi": "Tín hiệu hơi nhiễu rồi! Hình như bạn đang phát sóng quá nhiều câu hỏi cùng lúc! 📡",
-      "en": "The signal is getting fuzzy! Looks like you’re broadcasting too many questions at once! 📡" } },
+      "vi": "Tín hiệu hơi nhiễu rồi! Hình như bạn đang phát sóng quá nhiều ý tưởng cùng lúc! 📡",
+      "en": "The signal is getting fuzzy! Looks like you’re broadcasting too many ideas at once! 📡" } },
     { "id": "j06", "text": {
       "vi": "Vũ trụ đang loading... vì không biết nên trả lời câu nào trước! ⏳",
       "en": "The universe is loading... It can’t decide which question to answer first! ⏳" } },
     { "id": "j07", "text": {
-      "vi": "Các vì sao vừa nhìn nhau... và cùng hỏi: Rốt cuộc là chuyện gì vậy? ⭐",
+      "vi": "Các vì sao vừa nhìn nhau... và cùng hỏi: Rốt cuộc là chuyện gì đây? ⭐",
       "en": "The stars just looked at each other and asked, “Wait, what’s going on?” ⭐" } },
     { "id": "j08", "text": {
       "vi": "Vũ trụ có thể rộng vô tận, nhưng hôm nay chúng ta chỉ xử lý một chuyện thôi nhé! 😆",
@@ -136,10 +136,10 @@
       "vi": "Tâm trí bạn hôm nay đông vui quá! Mời từng suy nghĩ phát biểu! 🎤",
       "en": "It’s a busy day in your mind! Let’s hear one thought at a time! 🎤" } },
     { "id": "j11", "text": {
-      "vi": "Bí mật của vũ trụ thì nhiều, nhưng bạn không cần giải quyết hết trong một lần đâu! 😉",
-      "en": "The universe has many mysteries, but you don’t have to solve them all at once! 😉" } },
+      "vi": "Bí mật của vũ trụ thì rất nhiều, nhưng bạn không cần giải quyết hết trong một lần đâu! 😉",
+      "en": "The universe has so many mysteries, but you don’t have to solve them all at once! 😉" } },
     { "id": "j12", "text": {
-      "vi": "Hít thở nào! Chọn một điều khiến bạn tò mò nhất lúc này nhé! 🌿",
-      "en": "Take a breath! Choose the one thing you’re most curious about right now! 🌿" } }
+      "vi": "Hít thở nào! Chọn một điều khiến bạn quan tâm nhất lúc này nhé! 🌿",
+      "en": "Take a breath! Choose the one thing concerns you’re most right now! 🌿" } }
   ]
 }
