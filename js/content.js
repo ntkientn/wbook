@@ -24,8 +24,9 @@
                     the previous one is damped
      5. Draw        weighted random among the top-K, using crypto.getRandomValues
                     (hold duration plays NO part: it only drives animation)
-     6. Surprise    only when the user asked nothing: with probability
-                    outsideTopicChance a result from another topic
+     6. Variety     with a topic chosen and nothing to match, a universal message with
+                    probability universalChance; and, only when the user asked nothing,
+                    a result from another topic with probability outsideTopicChance
 
    Privacy: the question is matched in memory and thrown away. Only result IDs
    and the last theme are kept, in sessionStorage (cleared when the tab closes).
@@ -98,7 +99,7 @@ function validate(data) {
 
 export function createContent(data, { storage = defaultStorage(), random = secureRandom } = {}) {
   validate(data);
-  const cfg = { sharpness: 2, minGate: 3, topK: 12, ...data.algorithm };
+  const cfg = { sharpness: 2, minGate: 3, topK: 12, universalChance: 0.2, ...data.algorithm };
   const results = data.results;
   const byId = new Map(results.map((r) => [r.id, r]));
   const keywordIndex = Object.entries(data.keywords).map(([tag, words]) => [
@@ -168,7 +169,8 @@ export function createContent(data, { storage = defaultStorage(), random = secur
       w: x.w * (x.r.theme === session.lastTheme ? cfg.sameThemeMultiplier : 1),
     }));
 
-    pool.sort((a, b) => b.w - a.w || random() - 0.5); // top-K by weight, ties broken randomly
+    pool = pool.map((x) => ({ ...x, j: random() })); // a random key per item makes ties fair
+    pool.sort((a, b) => b.w - a.w || b.j - a.j);     // top-K by weight, ties broken randomly
     return weightedPick(pool.slice(0, cfg.topK));
   }
 
@@ -185,6 +187,12 @@ export function createContent(data, { storage = defaultStorage(), random = secur
       return r.universal ? cfg.universalWeight : 0;
     };
     const overlap = (r) => Math.min((r.tags || []).filter((t) => tags.has(t)).length, cfg.maxTagMatches);
+
+    // A topic was chosen but the question gave nothing to match: now and then draw a universal message
+    if (topicMode && !tags.size && random() < cfg.universalChance) {
+      const uni = results.filter((r) => r.universal && !session.seen.has(r.id)).map((r) => ({ r, w: 1 }));
+      if (uni.length) return choose(uni, uni.map((x) => x.r.id));
+    }
 
     // Step 6: a surprise from another topic, only when nothing was asked
     if (topicMode && !asked && random() < cfg.outsideTopicChance) {

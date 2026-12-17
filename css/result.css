@@ -60,7 +60,7 @@
   --reveal-rule: calc(4.6s + var(--shift));
   --reveal-meaning: calc(5.3s + var(--shift));
   --reveal-guidance: calc(10.1s + var(--shift));
-  --reveal-rating: calc(13s + var(--shift));
+  --reveal-rating: calc(12.8s + var(--shift));
   --reveal-actions: calc(14.4s + var(--shift));
 }
 .res { position: relative; z-index: 1; width: 100%; max-width: 560px; margin: auto; padding: 24px 0; }
