@@ -170,11 +170,57 @@ export function initResult(app) {
   function skipReveal() {
     if (performance.now() - openedAt < 2000) return;
     resEl.classList.add('is-skipped');
+    ratingSeen = true;
   }
   resultEl.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) skipReveal(); });
   resultEl.addEventListener('keydown', (e) => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target === resultEl) { e.preventDefault(); skipReveal(); }
   });
+
+  /* --- rating: five stars; the stars up to the tapped one light up; words only at the two ends --- */
+  const ratingEl = $('#rating');
+  const starsEl = $('#rating-stars');
+  const ratingQ = $('#rating-q');
+  const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4Z"/></svg>';
+  const starBtns = [1, 2, 3, 4, 5].map((n) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'star';
+    b.dataset.n = n;
+    b.setAttribute('aria-label', `${n}/5`);
+    b.innerHTML = STAR;
+    starsEl.append(b);
+    return b;
+  });
+  let rating = 0, ratingSent = false, ratingSeen = false, ratingTimer = 0, snap = null;
+  const paintStars = (n) => starBtns.forEach((b, i) => b.classList.toggle('is-on', i < n));
+  const elapsed = () => Math.round((performance.now() - openedAt) / 1000);
+
+  // What we count (numbers and ids only, never anything the visitor typed)
+  function sendRated() {
+    if (!snap || ratingSent || !rating) return;
+    ratingSent = true;
+    clearTimeout(ratingTimer);
+    app.track?.('message_rated', { ...snap, stars: rating, seconds: elapsed() });
+  }
+  function flushRating() { // the visitor leaves this result (New Ritual, or closing the page)
+    if (!snap) return;
+    if (rating) sendRated();
+    else app.track?.('message_unrated', { ...snap, seen: ratingSeen, seconds: elapsed() });
+    snap = null;
+  }
+  starBtns.forEach((b) => {
+    b.addEventListener('click', () => {
+      rating = Number(b.dataset.n);
+      paintStars(rating);
+      ratingQ.textContent = app.t('rating.thanks');
+      if (!ratingSent) { clearTimeout(ratingTimer); ratingTimer = setTimeout(sendRated, 1200); } // a moment to change one's mind
+    });
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') paintStars(Number(b.dataset.n)); });
+  });
+  starsEl.addEventListener('pointerleave', () => paintStars(rating));
+  ratingEl.addEventListener('animationstart', () => { ratingSeen = true; });
+  window.addEventListener('pagehide', flushRating);
 
   $('#res-reset').addEventListener('click', () => app.reset());
   $('#res-share').addEventListener('click', openShare);
@@ -422,8 +468,13 @@ export function initResult(app) {
       renderResult();
       resEl.classList.remove('is-skipped');
       openedAt = performance.now();
+      rating = 0; ratingSent = false; ratingSeen = false; clearTimeout(ratingTimer);
+      paintStars(0);
+      ratingQ.textContent = app.t('rating.question');
+      snap = { topic: app.intention, message: app.result && app.result.id, has_question: app.question.trim() !== '', understood: app.understood };
       app.overlay.open(resultEl); // no Escape here: leaving a result is a deliberate "New Ritual"
     } else {
+      flushRating();
       if (!shareEl.hidden) closeShare();
       app.overlay.close(resultEl);
     }
@@ -431,6 +482,7 @@ export function initResult(app) {
 
   app.on('lang', () => {
     if (app.state !== 'result') return;
+    ratingQ.textContent = app.t(rating ? 'rating.thanks' : 'rating.question');
     renderResult();
     if (!shareEl.hidden) refreshShare();
   });

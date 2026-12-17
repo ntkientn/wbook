@@ -60,7 +60,8 @@
   --reveal-rule: calc(4.6s + var(--shift));
   --reveal-meaning: calc(5.3s + var(--shift));
   --reveal-guidance: calc(10.1s + var(--shift));
-  --reveal-actions: calc(13s + var(--shift));
+  --reveal-rating: calc(13s + var(--shift));
+  --reveal-actions: calc(14.4s + var(--shift));
 }
 .res { position: relative; z-index: 1; width: 100%; max-width: 560px; margin: auto; padding: 24px 0; }
 
@@ -141,7 +142,7 @@
 @media (prefers-reduced-motion: reduce) {
   .res {
     --reveal-message: calc(0.1s + var(--shift)); --reveal-rule: calc(0.5s + var(--shift)); --reveal-meaning: calc(0.8s + var(--shift));
-    --reveal-guidance: calc(1.4s + var(--shift)); --reveal-actions: calc(2s + var(--shift));
+    --reveal-guidance: calc(1.4s + var(--shift)); --reveal-rating: calc(1.9s + var(--shift)); --reveal-actions: calc(2.5s + var(--shift));
   }
   .scrim.result::before { animation: none; }
   .msg { animation-name: fade-only; animation-duration: 0.6s; }
@@ -173,7 +174,7 @@
 
 /* ---------- 7. Tap, click or Enter: show everything at once (js/result.js adds .is-skipped) ---------- */
 
-.res.is-skipped :is(.msg, .rule, .meaning, .guidance, .acts) { animation: none !important; }
+.res.is-skipped :is(.msg, .rule, .meaning, .guidance, .rating, .acts) { animation: none !important; }
 
 /* ---------- 8. Share menu (computer): Facebook · X · Email ---------- */
 
@@ -195,3 +196,28 @@
 .share-sep { height: 1px; margin: 4px 8px; background: var(--line); }
 .share-status { min-height: 0; margin: 0; padding: 0 14px; font: 300 12px / 1.45 var(--font-sans); text-align: center; color: var(--gold-soft); }
 .share-status:not(:empty) { padding-top: 6px; }
+
+/* ---------- 9. Rating: five four-pointed stars (the same star as on the book's cover) ---------- */
+
+.rating { margin: 34px auto 0; max-width: 520px; animation: acts-in 1.6s ease-out var(--reveal-rating) both; }
+.rating-q { margin-bottom: 14px; font: italic 400 17px / 1.4 var(--font-serif); color: var(--mist-soft); }
+.rating-row { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.rating-end { flex: 0 1 130px; font: 300 12px / 1.35 var(--font-sans); letter-spacing: 0.02em; color: var(--mist); }
+.rating-end--low { text-align: right; }
+.rating-end--high { text-align: left; }
+.rating-stars { display: flex; gap: 4px; }
+
+.star { display: grid; place-items: center; width: 36px; height: 36px; color: var(--gold-soft); transition: transform 0.25s; }
+.star svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; stroke-opacity: 0.55;
+  transition: fill 0.25s, stroke-opacity 0.25s, filter 0.25s; }
+.star.is-on svg { fill: currentColor; stroke-opacity: 1; filter: drop-shadow(0 0 6px rgba(230, 201, 138, 0.65)); }
+@media (hover: hover) { .star:hover { transform: scale(1.15); } }
+
+@media (max-width: 520px) { /* labels move under the stars, one at each end */
+  .rating-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+  .rating-stars { grid-column: 1 / -1; order: -1; justify-content: center; }
+  .rating-end { flex: none; max-width: 150px; }
+  .rating-end--low { justify-self: start; text-align: left; }
+  .rating-end--high { justify-self: end; text-align: right; }
+}
+@media (prefers-reduced-motion: reduce) { .star, .star svg { transition: none; } .star:hover { transform: none; } }

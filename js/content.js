@@ -2,22 +2,30 @@
    content.js — load the content library and choose ONE result per ritual.
 
    Contract (see main.js)
-     loadContent(url) → { pick({ intention, question }), commit(result) }
+     loadContent(url) → { pick({ intention, question }), commit(result), matchTags(question) }
        pick()   chooses a result. It never records anything, except that it
                 recycles a pool that has been fully seen.
        commit() records the result as "seen" for this browser session.
 
    How a result is chosen (all knobs live in data/results.json → "algorithm")
-     1. Score   topic match +topicWeight · universal +universalWeight (topic
-                selected) · every result +openBaseWeight ("What Awaits?")
-                + tagWeight per Context Tag found in the question (max 2 tags)
-     2. Unseen  results already shown this session are skipped; when a pool is
-                exhausted it is recycled, and the last result is never repeated
-     3. Theme   a result with the same theme as the previous one is damped
-     4. Draw    weighted random among the top-K, using crypto.getRandomValues
-                (hold duration plays NO part: it only drives animation)
-     5. Surprise with probability outsideTopicChance the result comes from
-                another topic instead
+     1. Understand  the question is matched, in memory only, against the keyword
+                    lists to find Context Tags. Accented text is matched with its
+                    accents (so "còn" is never "con", "vô" never "vợ"); text typed
+                    WITHOUT accents is matched without them, ignoring very short,
+                    ambiguous keywords.
+     2. Narrow      if the question gave tags, only results sharing a tag are
+                    considered (chosen topic or universal first; widened only if
+                    fewer than minGate remain)
+     3. Score       topic +topicWeight · universal +universalWeight · open mode
+                    +openBaseWeight · +tagWeight per shared tag (max maxTagMatches);
+                    the sum is raised to `sharpness`, so the closest results clearly win
+     4. Unseen      results already shown this session are skipped; an exhausted pool
+                    is recycled; never the same result twice in a row; same theme as
+                    the previous one is damped
+     5. Draw        weighted random among the top-K, using crypto.getRandomValues
+                    (hold duration plays NO part: it only drives animation)
+     6. Surprise    only when the user asked nothing: with probability
+                    outsideTopicChance a result from another topic
 
    Privacy: the question is matched in memory and thrown away. Only result IDs
    and the last theme are kept, in sessionStorage (cleared when the tab closes).
@@ -25,10 +33,24 @@
 
 /* ---------- Helpers ---------- */
 
-/** Lowercase, strip diacritics (incl. đ), keep a-z0-9, pad with spaces for whole-word matching. */
-const norm = (s) =>
-  ` ${String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim()} `;
+// Vietnamese has two spellings for the same accent position (khỏe/khoẻ, hòa/hoà): unify to one.
+const TONE_FIX = [['oà', 'òa'], ['oá', 'óa'], ['oả', 'ỏa'], ['oã', 'õa'], ['oạ', 'ọa'],
+  ['oè', 'òe'], ['oé', 'óe'], ['oẻ', 'ỏe'], ['oẽ', 'õe'], ['oẹ', 'ọe'],
+  ['uỳ', 'ùy'], ['uý', 'úy'], ['uỷ', 'ủy'], ['uỹ', 'ũy'], ['uỵ', 'ụy']];
+
+/** Lowercase, keep accents, punctuation → spaces, padded for whole-word matching. */
+function normAccent(s) {
+  let t = String(s).toLowerCase().normalize('NFC');
+  for (const [a, b] of TONE_FIX) t = t.split(a).join(b);
+  return ` ${t.replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+}
+
+/** Lowercase, strip accents (incl. đ), keep a-z0-9, padded. */
+const normPlain = (s) =>
+  ` ${String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd')
+    .replace(/[^a-z0-9]+/g, ' ').trim()} `;
+
+const hasAccents = (s) => /[\u0300-\u036f]/.test(String(s).normalize('NFD')) || /đ/i.test(s);
 
 function secureRandom() {
   const c = globalThis.crypto;
@@ -76,11 +98,14 @@ function validate(data) {
 
 export function createContent(data, { storage = defaultStorage(), random = secureRandom } = {}) {
   validate(data);
-  const cfg = data.algorithm;
+  const cfg = { sharpness: 2, minGate: 3, topK: 12, ...data.algorithm };
   const results = data.results;
   const byId = new Map(results.map((r) => [r.id, r]));
   const keywordIndex = Object.entries(data.keywords).map(([tag, words]) => [
-    tag, [...(words.vi || []), ...(words.en || [])].map(norm),
+    tag,
+    [...(words.vi || []), ...(words.en || [])].map((w) => ({
+      acc: normAccent(w), plain: normPlain(w), ascii: /^[\x00-\x7f]*$/.test(w),
+    })),
   ]);
 
   /* --- session memory --- */
@@ -104,19 +129,22 @@ export function createContent(data, { storage = defaultStorage(), random = secur
     } catch { /* ignore */ }
   };
 
-  /* --- Context Tags: question → set of tags (whole-word, diacritic-insensitive, both languages) --- */
+  /* --- Context Tags: question → set of tags --- */
   function matchTags(question) {
-    const text = norm(question || '');
     const found = new Set();
-    if (text.trim() === '') return found;
-    for (const [tag, words] of keywordIndex) {
-      if (words.some((w) => w.trim() !== '' && text.includes(w))) found.add(tag);
+    const raw = String(question || '');
+    if (raw.trim() === '') return found;
+    const accented = hasAccents(raw);
+    const a = normAccent(raw);
+    const p = normPlain(raw);
+    for (const [tag, entries] of keywordIndex) {
+      const hit = entries.some((e) => accented
+        ? e.acc.trim() !== '' && a.includes(e.acc)
+        : e.plain.trim() !== '' && (e.ascii || e.plain.trim().length > 3) && p.includes(e.plain));
+      if (hit) found.add(tag);
     }
     return found;
   }
-
-  const tagBonus = (r, tags) =>
-    Math.min((r.tags || []).filter((t) => tags.has(t)).length, cfg.maxTagMatches) * cfg.tagWeight;
 
   /* --- weighted random --- */
   function weightedPick(items) {
@@ -126,7 +154,7 @@ export function createContent(data, { storage = defaultStorage(), random = secur
     return items[items.length - 1].r;
   }
 
-  /* --- steps 2–4 over a scored candidate list --- */
+  /* --- steps 4–5 over a scored candidate list --- */
   function choose(scored, poolIds) {
     let pool = scored.filter((x) => !session.seen.has(x.r.id));
     if (!pool.length) { // pool exhausted → recycle it
@@ -140,14 +168,14 @@ export function createContent(data, { storage = defaultStorage(), random = secur
       w: x.w * (x.r.theme === session.lastTheme ? cfg.sameThemeMultiplier : 1),
     }));
 
-    // top-K by weight, ties broken randomly
-    pool.sort((a, b) => b.w - a.w || random() - 0.5);
+    pool.sort((a, b) => b.w - a.w || random() - 0.5); // top-K by weight, ties broken randomly
     return weightedPick(pool.slice(0, cfg.topK));
   }
 
   /* --- public API --- */
   function pick({ intention, question } = {}) {
     const tags = matchTags(question);
+    const asked = String(question || '').trim() !== '';
     const topicMode = data.topics.includes(intention);
     if (!topicMode && intention !== 'open') console.warn(`[content] unknown intention "${intention}", treating as open`);
 
@@ -156,19 +184,31 @@ export function createContent(data, { storage = defaultStorage(), random = secur
       if (r.topics.includes(intention)) return cfg.topicWeight;
       return r.universal ? cfg.universalWeight : 0;
     };
-    const scored = results
-      .map((r) => ({ r, w: baseWeight(r) + tagBonus(r, tags) }))
-      .filter((x) => x.w > 0);
-    const poolIds = scored.map((x) => x.r.id);
+    const overlap = (r) => Math.min((r.tags || []).filter((t) => tags.has(t)).length, cfg.maxTagMatches);
 
-    // Step 5: occasionally step outside the chosen topic
-    if (topicMode && random() < cfg.outsideTopicChance) {
+    // Step 6: a surprise from another topic, only when nothing was asked
+    if (topicMode && !asked && random() < cfg.outsideTopicChance) {
       const outside = results
         .filter((r) => !r.universal && !r.topics.includes(intention) && !session.seen.has(r.id))
-        .map((r) => ({ r, w: 1 + tagBonus(r, tags) }));
+        .map((r) => ({ r, w: 1 }));
       if (outside.length) return choose(outside, outside.map((x) => x.r.id));
     }
-    return choose(scored, poolIds);
+
+    // Steps 1–2: understand the question, then narrow to what shares a tag
+    let cands = results.map((r) => ({ r, b: baseWeight(r), o: overlap(r) }));
+    if (tags.size) {
+      let strong = cands.filter((x) => x.o > 0 && x.b > 0);                   // shares a tag AND fits the topic
+      if (strong.length < cfg.minGate) {
+        strong = cands.filter((x) => x.o > 0).map((x) => ({ ...x, b: Math.max(x.b, 1) })); // widen to any topic
+      }
+      cands = strong.length >= cfg.minGate ? strong : cands.filter((x) => x.b > 0);
+    } else if (topicMode) {
+      cands = cands.filter((x) => x.b > 0);
+    }
+
+    // Step 3: score; sharpness makes the closest results clearly win
+    const scored = cands.map((x) => ({ r: x.r, w: Math.pow(x.b + cfg.tagWeight * x.o, cfg.sharpness) }));
+    return choose(scored, scored.map((x) => x.r.id));
   }
 
   function commit(result) {
@@ -179,7 +219,7 @@ export function createContent(data, { storage = defaultStorage(), random = secur
     save();
   }
 
-  return { pick, commit };
+  return { pick, commit, matchTags };
 }
 
 /* ---------- Browser entry ---------- */

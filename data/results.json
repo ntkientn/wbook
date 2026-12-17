@@ -5,12 +5,14 @@
     "topicWeight": 5,
     "universalWeight": 2,
     "openBaseWeight": 2,
-    "tagWeight": 3,
-    "maxTagMatches": 2,
-    "outsideTopicChance": 0.15,
-    "topK": 8,
+    "tagWeight": 4,
+    "maxTagMatches": 3,
+    "outsideTopicChance": 0.08,
+    "topK": 12,
     "sameThemeMultiplier": 0.15,
-    "sessionKey": "wonderbook.seen"
+    "sessionKey": "wonderbook.seen",
+    "sharpness": 2,
+    "minGate": 3
   },
   "topics": [
     "life",
@@ -36,7 +38,20 @@
         "lương",
         "phỏng vấn",
         "dự án",
-        "công ty"
+        "công ty",
+        "mất việc",
+        "thất nghiệp",
+        "xin việc",
+        "tăng lương",
+        "việc làm",
+        "làm việc",
+        "nhảy việc",
+        "đổi việc",
+        "đi làm",
+        "văn phòng",
+        "khách hàng",
+        "deadline",
+        "kpi"
       ],
       "en": [
         "job",
@@ -48,7 +63,12 @@
         "salary",
         "interview",
         "project",
-        "work"
+        "work",
+        "unemployed",
+        "laid off",
+        "fired",
+        "new job",
+        "my boss"
       ]
     },
     "change": {
@@ -57,14 +77,23 @@
         "chuyển việc",
         "chuyển nhà",
         "bước ngoặt",
-        "chuyển đổi"
+        "chuyển đổi",
+        "bắt đầu lại",
+        "khởi đầu mới",
+        "chuyển đi",
+        "chuyển nơi ở",
+        "rời bỏ",
+        "đổi mới",
+        "chuyển sang"
       ],
       "en": [
         "change",
         "moving",
         "relocate",
         "transition",
-        "switch"
+        "switch",
+        "new start",
+        "moving to"
       ]
     },
     "decision": {
@@ -73,7 +102,14 @@
         "lựa chọn",
         "phân vân",
         "do dự",
-        "nên hay không"
+        "nên hay không",
+        "có nên",
+        "nên không",
+        "lưỡng lự",
+        "chọn lựa",
+        "hai lựa chọn",
+        "không biết chọn",
+        "đắn đo"
       ],
       "en": [
         "decide",
@@ -81,7 +117,9 @@
         "choice",
         "choose",
         "torn",
-        "should i"
+        "should i",
+        "can’t decide",
+        "which one"
       ]
     },
     "fear": {
@@ -90,7 +128,14 @@
         "lo sợ",
         "e ngại",
         "hoảng",
-        "bất an"
+        "bất an",
+        "lo âu",
+        "hồi hộp",
+        "sợ hãi",
+        "nỗi sợ",
+        "sợ thất bại",
+        "ám ảnh",
+        "liệu"
       ],
       "en": [
         "afraid",
@@ -98,7 +143,8 @@
         "scared",
         "anxious",
         "worry",
-        "worried"
+        "worried",
+        "anxiety"
       ]
     },
     "stress": {
@@ -108,7 +154,12 @@
         "mệt mỏi",
         "kiệt sức",
         "lo lắng",
-        "quá tải"
+        "quá tải",
+        "chán nản",
+        "kiệt quệ",
+        "bế tắc",
+        "nặng nề",
+        "áp lực công việc"
       ],
       "en": [
         "stress",
@@ -130,7 +181,17 @@
         "kết hôn",
         "vợ",
         "chồng",
-        "crush"
+        "crush",
+        "người phù hợp",
+        "nửa kia",
+        "tình cảm",
+        "thích một người",
+        "thương",
+        "hôn nhân",
+        "cưới",
+        "bạn gái",
+        "bạn trai",
+        "người ấy"
       ],
       "en": [
         "love",
@@ -141,7 +202,10 @@
         "husband",
         "boyfriend",
         "girlfriend",
-        "crush"
+        "crush",
+        "soulmate",
+        "my girlfriend",
+        "my boyfriend"
       ]
     },
     "breakup": {
@@ -150,7 +214,13 @@
         "ly hôn",
         "ly dị",
         "bỏ nhau",
-        "quay lại"
+        "quay lại",
+        "chia xa",
+        "kết thúc mối quan hệ",
+        "người cũ",
+        "người yêu cũ",
+        "bị bỏ",
+        "chia ly"
       ],
       "en": [
         "breakup",
@@ -167,7 +237,15 @@
         "chị gái",
         "anh trai",
         "em gái",
-        "em trai"
+        "em trai",
+        "ba mẹ",
+        "bố mẹ",
+        "cả nhà",
+        "họ hàng",
+        "anh em",
+        "chị em",
+        "nhà chồng",
+        "nhà vợ"
       ],
       "en": [
         "family",
@@ -180,10 +258,16 @@
       "vi": [
         "bố",
         "mẹ",
-        "ba",
         "cha",
         "ông bà",
-        "phụ huynh"
+        "phụ huynh",
+        "ba mình",
+        "ba tôi",
+        "má",
+        "bố mẹ",
+        "ba mẹ",
+        "cha mẹ",
+        "mẹ già"
       ],
       "en": [
         "parents",
@@ -196,10 +280,20 @@
     },
     "children": {
       "vi": [
-        "con",
         "con cái",
         "nuôi dạy",
-        "con cái"
+        "con cái",
+        "con trai",
+        "con gái",
+        "con mình",
+        "con tôi",
+        "đứa con",
+        "đứa trẻ",
+        "em bé",
+        "sinh con",
+        "nuôi con",
+        "dạy con",
+        "học sinh"
       ],
       "en": [
         "child",
@@ -211,10 +305,12 @@
     },
     "friends": {
       "vi": [
-        "bạn",
         "bạn bè",
         "bạn thân",
-        "hội bạn"
+        "hội bạn",
+        "người bạn",
+        "tình bạn",
+        "bạn cũ"
       ],
       "en": [
         "friend",
@@ -229,7 +325,14 @@
         "hiểu lầm",
         "giận",
         "xích mích",
-        "tranh cãi"
+        "tranh cãi",
+        "cãi vã",
+        "bất đồng",
+        "hục hặc",
+        "xung đột",
+        "giận dỗi",
+        "tranh chấp",
+        "hiểu nhầm"
       ],
       "en": [
         "argue",
@@ -245,13 +348,19 @@
         "cô đơn",
         "một mình",
         "lạc lõng",
-        "cô độc"
+        "cô độc",
+        "không ai hiểu",
+        "không có ai",
+        "trống trải",
+        "cô lập",
+        "độc thân"
       ],
       "en": [
         "lonely",
         "alone",
         "isolated",
-        "loneliness"
+        "loneliness",
+        "no one understands"
       ]
     },
     "money": {
@@ -261,7 +370,17 @@
         "tiết kiệm",
         "đầu tư",
         "chi tiêu",
-        "thu nhập"
+        "thu nhập",
+        "lương",
+        "chi phí",
+        "kinh tế",
+        "tài sản",
+        "làm giàu",
+        "tiêu xài",
+        "mua nhà",
+        "mua xe",
+        "giá cả",
+        "tiền lương"
       ],
       "en": [
         "money",
@@ -271,7 +390,9 @@
         "savings",
         "invest",
         "spending",
-        "income"
+        "income",
+        "afford",
+        "broke"
       ]
     },
     "debt": {
@@ -279,7 +400,14 @@
         "nợ",
         "vay",
         "trả góp",
-        "khoản vay"
+        "khoản vay",
+        "trả nợ",
+        "mắc nợ",
+        "nợ nần",
+        "vay mượn",
+        "thế chấp",
+        "tín dụng",
+        "thẻ tín dụng"
       ],
       "en": [
         "debt",
@@ -294,21 +422,35 @@
         "bệnh",
         "đau",
         "ốm",
-        "cơ thể"
+        "cơ thể",
+        "khám bệnh",
+        "bác sĩ",
+        "bệnh viện",
+        "ốm đau",
+        "thể chất",
+        "đau đầu",
+        "bệnh tật",
+        "uống thuốc",
+        "tinh thần"
       ],
       "en": [
         "health",
         "sick",
         "illness",
         "pain",
-        "body"
+        "body",
+        "doctor",
+        "hospital"
       ]
     },
     "sleep": {
       "vi": [
         "ngủ",
         "mất ngủ",
-        "giấc ngủ"
+        "giấc ngủ",
+        "khó ngủ",
+        "thức khuya",
+        "ngủ không ngon"
       ],
       "en": [
         "sleep",
@@ -321,7 +463,15 @@
         "học hỏi",
         "tiến bộ",
         "bản thân",
-        "hoàn thiện"
+        "hoàn thiện",
+        "tự học",
+        "trưởng thành",
+        "hoàn thiện bản thân",
+        "cải thiện bản thân",
+        "phát triển bản thân",
+        "kỹ năng",
+        "học tập",
+        "kiến thức"
       ],
       "en": [
         "growth",
@@ -336,7 +486,12 @@
         "thói quen",
         "kỷ luật",
         "tập thể dục",
-        "duy trì"
+        "duy trì",
+        "kiên trì",
+        "dậy sớm",
+        "bỏ thuốc",
+        "tập luyện",
+        "lịch trình"
       ],
       "en": [
         "habit",
@@ -352,7 +507,11 @@
         "chán",
         "trì hoãn",
         "bỏ cuộc",
-        "lười"
+        "lười",
+        "mất động lực",
+        "không muốn làm gì",
+        "nản",
+        "nản lòng"
       ],
       "en": [
         "motivation",
@@ -368,7 +527,13 @@
         "mơ ước",
         "khát vọng",
         "đam mê",
-        "mục tiêu"
+        "mục tiêu",
+        "theo đuổi",
+        "giấc mơ",
+        "ước vọng",
+        "hoài bão",
+        "lý tưởng",
+        "sở thích"
       ],
       "en": [
         "dream",
@@ -376,7 +541,8 @@
         "passion",
         "goal",
         "goals",
-        "ambition"
+        "ambition",
+        "dream job"
       ]
     },
     "opportunity": {
@@ -384,13 +550,19 @@
         "cơ hội",
         "khởi nghiệp",
         "kinh doanh",
-        "thử sức"
+        "thử sức",
+        "lời mời",
+        "đề nghị",
+        "dự án mới",
+        "mở cửa hàng",
+        "hợp tác"
       ],
       "en": [
         "opportunity",
         "chance",
         "startup",
-        "business"
+        "business",
+        "job offer"
       ]
     },
     "grief": {
@@ -400,14 +572,26 @@
         "nhớ",
         "tiếc",
         "đau lòng",
-        "tang"
+        "tang",
+        "đau buồn",
+        "qua đời",
+        "người đã mất",
+        "nhớ nhung",
+        "tiếc nuối",
+        "khóc",
+        "nước mắt",
+        "buồn bã",
+        "nỗi buồn"
       ],
       "en": [
         "loss",
         "grief",
         "sad",
         "miss",
-        "heartbroken"
+        "heartbroken",
+        "miss him",
+        "miss her",
+        "passed away"
       ]
     },
     "time": {
@@ -416,7 +600,17 @@
         "bao giờ",
         "khi nào",
         "chờ đợi",
-        "muộn"
+        "muộn",
+        "bao lâu",
+        "chưa đến lúc",
+        "đến lúc",
+        "rồi sẽ",
+        "sẽ ổn",
+        "sau này",
+        "tương lai",
+        "mai sau",
+        "năm nay",
+        "quá muộn"
       ],
       "en": [
         "time",
@@ -424,7 +618,10 @@
         "wait",
         "waiting",
         "late",
-        "timing"
+        "timing",
+        "future",
+        "how long",
+        "will it get better"
       ]
     },
     "confidence": {
@@ -432,21 +629,32 @@
         "tự tin",
         "tự ti",
         "giá trị",
-        "so sánh"
+        "so sánh",
+        "không đủ giỏi",
+        "giá trị bản thân",
+        "kém cỏi",
+        "thua kém",
+        "đánh giá thấp",
+        "tự trách",
+        "xấu hổ"
       ],
       "en": [
         "confidence",
         "insecure",
         "worth",
         "compare",
-        "comparison"
+        "comparison",
+        "not good enough"
       ]
     },
     "boundaries": {
       "vi": [
         "ranh giới",
         "từ chối",
-        "nói không"
+        "nói không",
+        "không biết từ chối",
+        "ép buộc",
+        "chịu đựng"
       ],
       "en": [
         "boundary",

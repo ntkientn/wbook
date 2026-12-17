@@ -191,6 +191,7 @@ async function main() {
   let intention = null;
   let question = '';
   let result = null;
+  let understood = 0; // how many Context Tags the system found in the question (a number only, never the words)
 
   function setState(next) {
     if (next === state) return;
@@ -215,6 +216,7 @@ async function main() {
   /** One ritual produces one result: it is locked here, before any page flips. */
   function beginRitual() {
     if (state !== 'ready') return false;
+    understood = content.matchTags(question.trim()).size;
     result = content.pick({ intention, question: question.trim() });
     setState('ritual');
     return true;
@@ -224,7 +226,7 @@ async function main() {
     if (state !== 'ritual' || !result) return;
     content.commit(result);
     setState('result');
-    track('message_received', { topic: intention, message: result.id, has_question: question.trim() !== '' });
+    track('message_received', { topic: intention, message: result.id, has_question: question.trim() !== '', understood });
   }
 
   function abortRitual() {
@@ -308,6 +310,7 @@ async function main() {
     get state() { return state; },
     get intention() { return intention; },
     get result() { return result; },
+    get understood() { return understood; },
     get question() { return question; },
     set question(value) { question = String(value ?? ''); },
   };

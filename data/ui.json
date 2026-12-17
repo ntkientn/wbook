@@ -91,6 +91,13 @@
     "turnOn":  { "vi": "Bật âm thanh", "en": "Turn sound on" },
     "turnOff": { "vi": "Tắt âm thanh", "en": "Turn sound off" }
   },
+  
+  "rating": {
+    "question": { "vi": "Vũ trụ có thấu hiểu và gửi đúng điều bạn cần không?", "en": "Did the universe understand you and send what you needed?" },
+    "low":      { "vi": "Chưa chạm đến tôi", "en": "Doesn’t speak to me" },
+    "high":     { "vi": "Đúng đến kinh ngạc", "en": "Uncannily right" },
+    "thanks":   { "vi": "Cảm ơn bạn đã chia sẻ cảm nhận.", "en": "Thank you for telling us how it felt." }
+  },
 
   "modal": {
     "another":  { "vi": "Cho tôi một câu khác", "en": "Give me another one" },

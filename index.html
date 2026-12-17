@@ -12,8 +12,9 @@
        "https://ntkientn.github.io/wbook/" (here and in sitemap.xml). -->
   <link rel="canonical" href="https://ntkientn.github.io/wbook/">
 
-  <!-- Google Search Console: when Google gives you a verification tag, paste it on the next line. -->
-  <meta name="google-site-verification" content="nvLFPaXJSdUSdyhDBpE78EH01s667anqvinUYqQIzdk" />
+  <!-- Google Search Console: when Google gives you a verification tag, paste it on the next line.
+  <meta name="google-site-verification" content="PASTE-HERE">
+  -->
 
   <!-- How a shared link looks on Facebook, Zalo, X, Messenger… -->
   <meta property="og:type" content="website">
@@ -176,6 +177,15 @@
       <p class="guidance">
         <span class="sr-only" data-i18n="result.ariaGuidance"></span><span id="res-guidance"></span>
       </p>
+      <!-- A quiet closing beat, not a survey: five stars, words only at the two ends (see js/result.js) -->
+      <div class="rating" id="rating">
+        <p class="rating-q" id="rating-q" data-i18n="rating.question"></p>
+        <div class="rating-row">
+          <span class="rating-end rating-end--low" data-i18n="rating.low"></span>
+          <div class="rating-stars" id="rating-stars" role="group" aria-labelledby="rating-q"></div>
+          <span class="rating-end rating-end--high" data-i18n="rating.high"></span>
+        </div>
+      </div>
       <div class="acts">
         <button class="act" id="res-share" type="button" data-i18n="result.shareAction"></button>
         <button class="act act-quiet" id="res-reset" type="button" data-i18n="result.resetAction"></button>
