@@ -107,12 +107,12 @@
 /* the user's own question, shown quietly above the answer */
 .res-question {
   max-width: 520px; margin: 0 auto 24px;
-  font: italic 400 clamp(19px, 5vw, 22px) / 1.45 var(--font-serif); color: #d3d8e8;
+  font: italic 400 clamp(19px, 5vw, 20px) / 1.45 var(--font-serif); color: #d3d8e8;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; /* at most 3 lines */
 }
 
 .msg {
-  font: 400 clamp(40px, 10.5vw, 68px) / 1.08 var(--font-serif);
+  font: 400 clamp(40px, 10.5vw, 48px) / 1.1 var(--font-serif);
   color: var(--gold-soft);
   text-wrap: balance;
   text-shadow: 0 0 40px rgba(230, 201, 138, 0.35);
@@ -137,11 +137,11 @@
   animation: fade-up 2.4s ease-out both;
 }
 .meaning {
-  font: 400 clamp(17px, 4.7vw, 20px) / 1.65 var(--font-sans); color: #f1ecdf;
+  font: 400 clamp(17px, 4.7vw, 18px) / 1.65 var(--font-sans); color: #f1ecdf;
   animation-delay: var(--reveal-meaning);
 }
 .guidance {
-  font: italic 500 clamp(22px, 6vw, 28px) / 1.45 var(--font-serif); color: #fbf3df;
+  font: italic 500 clamp(22px, 6vw, 25px) / 1.45 var(--font-serif); color: #fbf3df;
   margin-bottom: clamp(44px, 9vh, 96px);  /* the three messages stand apart from the rating */
   animation-delay: var(--reveal-guidance);
 }
@@ -155,9 +155,9 @@
   content: ""; display: block; height: 1px; margin: 0 auto 26px;
   background: linear-gradient(90deg, transparent, rgba(201, 164, 92, 0.65) 18%, rgba(201, 164, 92, 0.65) 82%, transparent);
 }
-.rating-q { margin-bottom: 16px; font: italic 400 clamp(18px, 4.8vw, 21px) / 1.4 var(--font-serif); color: var(--paper); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
-.rating-row { display: flex; align-items: center; justify-content: center; gap: 16px; }
-.rating-end { flex: 0 1 130px; font: 400 14px / 1.35 var(--font-sans); letter-spacing: 0.02em; color: #d4d9e8; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+.rating-q { margin-bottom: 16px; font: italic 400 clamp(18px, 4.8vw, 19px) / 1.4 var(--font-serif); color: var(--paper); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+.rating-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.rating-end { flex: 0 1 112px; font: 400 14px / 1.3 var(--font-sans); letter-spacing: 0.02em; color: #d4d9e8; text-wrap: balance; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
 .rating-end--low { text-align: right; }
 .rating-end--high { text-align: left; }
 .rating-stars { display: flex; gap: 4px; }
@@ -287,7 +287,7 @@
   .res { --glass-blur: 6px; --mist-alpha: 0.64; min-height: calc(100vh - var(--res-top) - 48px); min-height: calc(100dvh - var(--res-top) - 48px); }
 }
 @media (max-width: 520px) {
-  .res { padding-inline: 22px; }
+  .res { padding-inline: 20px; }
   /* one mist, a little thinner in the gap between the three messages and the rating, where the book shows through */
   .res::before {
     inset: -20px -10px; --fx: 7%;
@@ -298,14 +298,17 @@
       linear-gradient(90deg, transparent, #000 var(--fx), #000 calc(100% - var(--fx)), transparent),
       linear-gradient(180deg, transparent 0, #000 8%, #000 47%, rgba(0, 0, 0, 0.4) 55%, rgba(0, 0, 0, 0.4) 59%, #000 66%, #000 96%, transparent 100%);
   }
-  .rating-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; } /* labels move under the stars, one at each end */
-  .rating-stars { grid-column: 1 / -1; order: -1; justify-content: center; }
-  .rating-end { flex: none; max-width: 150px; }
-  .rating-end--low { justify-self: start; text-align: left; }
-  .rating-end--high { justify-self: end; text-align: right; }
+  /* the rating stays on ONE row: low label · five stars · high label, each label on two lines */
+  .rating-row { justify-content: space-between; gap: 6px; }
+  .rating-end { flex: 1 1 0; max-width: 70px; font-size: 12.5px; letter-spacing: 0; }
+  .rating-stars { gap: 0; }
+  .star { width: 34px; height: 44px; }
+  .star svg { width: 26px; height: 26px; }
   .res .acts { flex-wrap: nowrap; justify-content: center; margin-top: 18px; }
   .res .act { padding: 0 18px; }
 }
+
+@media (max-width: 380px) { .rating-end { font-size: 11.5px; } .star { width: 31px; } .star svg { width: 24px; height: 24px; } }
 
 /* ---------- 11. Guard: never let the page grow sideways (browsers that support "clip") ---------- */
 

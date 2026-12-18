@@ -273,7 +273,7 @@ export function initHome(app) {
     void homeEl.offsetWidth; // restart the animations
     homeEl.classList.add('is-intro');
     clearTimeout(introTimer);
-    introTimer = setTimeout(() => homeEl.classList.remove('is-intro'), 12000);
+    introTimer = setTimeout(() => homeEl.classList.remove('is-intro'), 16000); // must outlast the whole opening (see --intro-* in base.css: the last option ends at about 14.8 s)
   }
   // Any tap, click or key press shows everything at once (it still reaches whatever was tapped)
   function finishIntro() {

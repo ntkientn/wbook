@@ -161,11 +161,19 @@ export function initSound(app) {
   app.on('lang', paint);
   paint();
 
-  // Browsers only allow audio after a touch, click or key press: prepare the engine on the very first one,
-  // so the first page flip of a first-time visitor already has its sound. Nothing ever plays on page load.
-  const unlock = () => { engine(); };
-  document.addEventListener('pointerdown', unlock, { once: true, capture: true });
-  document.addEventListener('keydown', unlock, { once: true, capture: true });
+  // Browsers only allow audio after a completed tap or click, or a typing key (not Cmd, Shift, Esc…). So the
+  // engine is prepared on the first such gesture: the first page flip of a first-time visitor already has its
+  // sound. Nothing ever plays on page load. (A touch counts when it ends, which is why this listens for
+  // "click" and not for the moment the finger goes down.)
+  const IGNORED_KEYS = ['Meta', 'Control', 'Alt', 'Shift', 'Escape', 'CapsLock'];
+  function unlock(e) {
+    if (e.type === 'keydown' && IGNORED_KEYS.includes(e.key)) return;
+    document.removeEventListener('click', unlock, true);
+    document.removeEventListener('keydown', unlock, true);
+    engine();
+  }
+  document.addEventListener('click', unlock, true);
+  document.addEventListener('keydown', unlock, true);
 
   return { flip, chime, bowl, get enabled() { return enabled; } };
 }

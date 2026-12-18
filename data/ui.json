@@ -80,7 +80,7 @@
     "close": { "vi": "Đóng",     "en": "Close" },
     "fileName": "wonderbook-message",
     "shareTitle": { "vi": "Một thông điệp từ WonderBook", "en": "A message from WonderBook" },
-    "facebookHint":   { "vi": "(Thông điệp sẽ được sao chép để dán vào bài đăng Facebook)", "en": "(Your message will be copied to paste into the Facebook post" },
+    "facebookHint":   { "vi": "(Thông điệp sẽ được sao chép để dán vào bài đăng Facebook)", "en": "(Your message will be copied to paste into the Facebook post)" },
     "facebookCopied": { "vi": "Đã sao chép thông điệp. Hãy dán (Cmd/Ctrl + V) vào bài đăng.", "en": "Message copied. Paste it (Cmd/Ctrl + V) into your post." },
     "copyImage": { "vi": "Sao chép ảnh", "en": "Copy image" },
     "copyText":  { "vi": "Sao chép lời nhắn", "en": "Copy message" },
@@ -140,6 +140,6 @@
       "en": "The universe has so many mysteries, but you don’t have to solve them all at once! 😉" } },
     { "id": "j12", "text": {
       "vi": "Hít thở nào! Chọn một điều khiến bạn quan tâm nhất lúc này nhé! 🌿",
-      "en": "Take a breath! Choose the one thing concerns you’re most right now! 🌿" } }
+      "en": "Take a breath! Choose the one thing you’re most concerned about right now! 🌿" } }
   ]
 }
